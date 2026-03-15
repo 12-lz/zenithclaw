@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Zenithclaw - 一键搭建与深度定制</title>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+ <style>
+ :root {
+ --bg-color: #000000;
+ --text-color: #ffffff;
+ --accent-gradient: linear-gradient(90deg, #4285F4, #9B72CB, #D96570, #F4AF5F);
+ --transition-speed: 1.1s;
+ --bezier: cubic-bezier(0.23, 1, 0.32, 1);
+ --nav-height: 80px;
+ }
+ html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-y: overlay; scroll-padding-top: 0; }
+ * { margin: 0; padding: 0; box-sizing: border-box; }
+ body { background-color: var(--bg-color); color: var(--text-color); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+ /* 背景 */
+ .gradient-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: radial-gradient(circle at 50% 50%, #1a1a40 0%, #000 70%); z-index: -1; }
+ .blob { position: absolute; width: 800px; height: 800px; background: var(--accent-gradient); border-radius: 50%; filter: blur(120px); opacity: 0.25; transition: transform 1.8s var(--bezier); left: 0; top: 50%; margin-left: -400px; margin-top: -400px; pointer-events: none; }
+
+ /* 导航 */
+ nav { position: fixed; top: 0; width: 100%; height: var(--nav-height); padding: 0 5%; display: flex; justify-content: space-between; align-items: center; z-index: 100; backdrop-filter: none; border-bottom: 1px solid rgba(255,255,255,0.03); background: transparent; }
+ .logo { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 2.5rem; letter-spacing: 2px; cursor: pointer; }
+ .logo img { height: 85px; width: auto; object-fit: contain; }
+ .contact-btn { margin-left: 20px; padding: 8px 20px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; background: rgba(255,255,255,0.05); color: #fff; font-size: 0.75rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; text-decoration: none; }
+ .contact-btn:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.5); transform: translateY(-1px); }
+ .menu { display: flex; gap: 2rem; }
+ .menu-item { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.85rem; font-weight: 500; cursor: pointer; position: relative; padding: 0.5rem 0; transition: color 0.3s ease; }
+ .menu-item:hover, .menu-item.active { color: #fff; }
+ .menu-item.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--accent-gradient); }
+
+ .nav-indicators { position: fixed; right: 32px; top: 50%; transform: translateY(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 16px; }
+ .nav-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s ease; }
+ .nav-dot.active { background: #fff; border-color: #fff; transform: scale(1.4); }
+
+ section { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: var(--nav-height) 5% 0 5%; scroll-snap-align: start; scroll-snap-stop: always; perspective: 1200px; overflow: hidden; position: relative; z-index: 1; }
+ section:not(.visible) { transform: scale(0.85) translateY(80px) rotateX(8deg); filter: blur(5px) brightness(0.5); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+ section.visible { transform: scale(1) translateY(0) rotateX(0deg); filter: blur(0px) brightness(1); z-index: 10; transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+
+ /* 第一部分首页 */
+ .hero-title { font-size: clamp(3rem, 10vw, 7rem); font-weight: 500; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+ .sub-text { font-size: 1.8rem; color: #aaa; margin-bottom: 0.5rem; }
+ .sub-text-small { font-size: 1rem; color: #888; max-width: 850px; margin-top: 15px; line-height: 1.6; }
+
+ /* 消息渠道滚动条样式 */
+ .channels-wrapper { margin-top: 60px; width: 100%; max-width: 800px; position: relative; overflow: hidden; }
+ .channels-label { font-size: 0.75rem; color: #555; margin-bottom: 12px; letter-spacing: 2px; text-transform: uppercase; }
+ .channels-marquee { display: flex; width: 100%; overflow: hidden; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+ .channels-track { display: flex; gap: 15px; animation: scrollChannels 25s linear infinite; }
+ .channel-chip { padding: 6px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; font-size: 0.8rem; color: #999; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+ .chip-status { font-size: 0.6rem; opacity: 0.5; }
+ @keyframes scrollChannels { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+ /* ====== 新增：OneClaw动画样式 ====== */
+ /* Mac 窗口组件 */
+ .mac-window {
+ background: rgba(20, 20, 20, 0.8);
+ border-radius: 14px;
+ border: 1px solid rgba(255,255,255,0.1);
+ display: flex;
+ flex-direction: column;
+ height: 380px;
+ overflow: hidden;
+ text-align: left;
+ position: relative;
+ }
+ 
+ .mac-titlebar {
+ background: rgba(255,255,255,0.05);
+ padding: 12px 16px;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ }
+ 
+ .mac-dots {
+ display: flex;
+ gap: 8px;
+ }
+ 
+ .mac-dots span {
+ width: 12px;
+ height: 12px;
+ border-radius: 50%;
+ }
+ 
+ .dot-red { background: #ff5f56; }
+ .dot-yellow { background: #ffbd2e; }
+ .dot-green { background: #27c93f; }
+ 
+ .mac-title {
+ flex: 1;
+ text-align: center;
+ font-size: 0.75rem;
+ color: rgba(255,255,255,0.5);
+ font-weight: 500;
+ }
+ 
+ .mac-content {
+ position: relative;
+ height: 100%;
+ overflow: hidden;
+ padding: 20px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ }
+
+ /* 步骤切换 */
+ .step {
+ position: absolute;
+ inset: 0;
+ padding: 20px;
+ opacity: 0;
+ transform: translateY(10px);
+ transition: opacity 0.45s ease, transform 0.45s ease;
+ pointer-events: none;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ }
+ 
+ .step.active {
+ opacity: 1;
+ transform: translateY(0);
+ pointer-events: auto;
+ }
+
+ /* Setup 步骤内容 */
+ .welcome-icon {
+ width: 64px;
+ height: 64px;
+ border-radius: 16px;
+ background: linear-gradient(135deg, #9B72CB, #D96570);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 32px;
+ margin-bottom: 20px;
+ box-shadow: 0 8px 24px rgba(217, 70, 239, 0.3);
+ }
+ 
+ .step-heading {
+ font-size: 1.3rem;
+ font-weight: 700;
+ margin-bottom: 8px;
+ }
+ 
+ .step-subtext {
+ color: rgba(255,255,255,0.6);
+ font-size: 0.85rem;
+ margin-bottom: 20px;
+ max-width: 320px;
+ line-height: 1.5;
+ }
+ 
+ .step-btn {
+ padding: 10px 32px;
+ border-radius: 8px;
+ border: none;
+ font-size: 0.9rem;
+ font-weight: 600;
+ cursor: pointer;
+ font-family: 'Inter', sans-serif;
+ transition: all 0.2s;
+ }
+ 
+ .step-btn-primary {
+ background: var(--accent-gradient);
+ color: #fff;
+ }
+ 
+ .step-btn-success {
+ background: #27c93f;
+ color: #fff;
+ }
+
+ /* Provider tabs */
+ .provider-tabs {
+ display: flex;
+ background: rgba(255,255,255,0.05);
+ border-radius: 8px;
+ padding: 3px;
+ margin-bottom: 20px;
+ gap: 2px;
+ flex-wrap: wrap;
+ justify-content: center;
+ }
+ 
+ .provider-tab {
+ padding: 7px 14px;
+ border-radius: 6px;
+ font-size: 0.75rem;
+ font-weight: 500;
+ color: rgba(255,255,255,0.6);
+ cursor: pointer;
+ transition: all 0.3s;
+ border: none;
+ background: transparent;
+ font-family: 'Inter', sans-serif;
+ white-space: nowrap;
+ }
+ 
+ .provider-tab.active {
+ background: var(--accent-gradient);
+ color: #fff;
+ box-shadow: 0 2px 8px rgba(217, 70, 239, 0.3);
+ }
+ 
+ .config-form {
+ width: 100%;
+ max-width: 360px;
+ }
+ 
+ .form-group {
+ margin-bottom: 12px;
+ text-align: left;
+ width: 100%;
+ }
+ 
+ .form-label {
+ display: block;
+ font-size: 0.75rem;
+ color: rgba(255,255,255,0.6);
+ margin-bottom: 4px;
+ font-weight: 500;
+ }
+ 
+ .form-input {
+ width: 100%;
+ padding: 10px 14px;
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ border-radius: 8px;
+ color: rgba(255,255,255,0.5);
+ font-size: 0.8rem;
+ font-family: 'Courier New', monospace;
+ letter-spacing: -0.02em;
+ }
+ 
+ .form-select {
+ width: 100%;
+ padding: 10px 14px;
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ border-radius: 8px;
+ color: #fff;
+ font-size: 0.8rem;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ }
+ 
+ .chevron {
+ color: rgba(255,255,255,0.5);
+ font-size: 0.7rem;
+ }
+
+ /* Ready check */
+ .ready-check {
+ width: 56px;
+ height: 56px;
+ border-radius: 50%;
+ background: #27c93f;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ margin-bottom: 16px;
+ box-shadow: 0 8px 24px rgba(39, 201, 63, 0.3);
+ }
+ 
+ .ready-check.animate {
+ animation: check-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+ }
+ 
+ @keyframes check-pop {
+ 0% {
+ transform: scale(0);
+ opacity: 0;
+ }
+ 
+ 100% {
+ transform: scale(1);
+ opacity: 1;
+ }
+ }
+ 
+ .ready-check svg {
+ width: 28px;
+ height: 28px;
+ stroke: #fff;
+ stroke-width: 2.5;
+ fill: none;
+ }
+ 
+ .feature-pills {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ justify-content: center;
+ margin-bottom: 20px;
+ }
+ 
+ .feature-pill {
+ padding: 6px 14px;
+ border-radius: 100px;
+ background: rgba(39, 201, 63, 0.1);
+ border: 1px solid rgba(39, 201, 63, 0.2);
+ font-size: 0.75rem;
+ color: #27c93f;
+ white-space: nowrap;
+ }
+
+ /* Usage 步骤内容 */
+ .chat-container {
+ width: 100%;
+ max-width: 420px;
+ text-align: left;
+ }
+ 
+ .chat-bubble {
+ padding: 10px 14px;
+ border-radius: 12px;
+ margin-bottom: 10px;
+ font-size: 0.8rem;
+ line-height: 1.5;
+ max-width: 85%;
+ }
+ 
+ .chat-user {
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ margin-left: auto;
+ border-bottom-right-radius: 4px;
+ color: #fff;
+ }
+ 
+ .chat-ai {
+ background: rgba(66, 133, 244, 0.1);
+ border: 1px solid rgba(66, 133, 244, 0.2);
+ border-bottom-left-radius: 4px;
+ color: #fff;
+ }
+ 
+ .typing-line {
+ overflow: hidden;
+ white-space: nowrap;
+ border-right: 2px solid #4285F4;
+ width: 0;
+ display: inline-block;
+ }
+ 
+ .typing-line.animate {
+ animation: typing-expand 2s steps(25) forwards, blink-caret 0.6s step-end infinite;
+ }
+ 
+ @keyframes typing-expand {
+ to {
+ width: 100%;
+ }
+ }
+ 
+ @keyframes blink-caret {
+ 50% {
+ border-color: transparent;
+ }
+ }
+ 
+ .chat-input-bar {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 12px;
+ padding: 10px 14px;
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ border-radius: 10px;
+ }
+ 
+ .chat-input-placeholder {
+ flex: 1;
+ font-size: 0.75rem;
+ color: rgba(255,255,255,0.5);
+ }
+ 
+ .chat-send-btn {
+ width: 28px;
+ height: 28px;
+ border-radius: 8px;
+ background: var(--accent-gradient);
+ border: none;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ cursor: pointer;
+ }
+ 
+ .chat-send-btn svg {
+ width: 14px;
+ height: 14px;
+ fill: #fff;
+ }
+
+ /* 浏览器自动化 */
+ .auto-container {
+ width: 100%;
+ max-width: 420px;
+ }
+ 
+ .auto-status {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-bottom: 12px;
+ font-size: 0.8rem;
+ color: #27c93f;
+ font-weight: 500;
+ }
+ 
+ .auto-spinner {
+ width: 12px;
+ height: 12px;
+ border: 2px solid #27c93f;
+ border-top-color: transparent;
+ border-radius: 50%;
+ animation: spin 0.8s linear infinite;
+ }
+ 
+ @keyframes spin {
+ to {
+ transform: rotate(360deg);
+ }
+ }
+ 
+ .mini-browser {
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ border-radius: 10px;
+ overflow: hidden;
+ }
+ 
+ .mini-browser-bar {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ padding: 6px 10px;
+ background: rgba(0, 0, 0, 0.2);
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+ }
+ 
+ .mini-browser-dot {
+ width: 5px;
+ height: 5px;
+ border-radius: 50%;
+ background: rgba(255,255,255,0.3);
+ }
+ 
+ .mini-browser-url {
+ flex: 1;
+ padding: 3px 8px;
+ background: rgba(255,255,255,0.08);
+ border-radius: 4px;
+ font-size: 0.65rem;
+ color: rgba(255,255,255,0.5);
+ font-family: 'Courier New', monospace;
+ }
+ 
+ .mini-browser-content {
+ padding: 12px;
+ }
+ 
+ .mini-cards {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ gap: 8px;
+ }
+ 
+ .mini-card {
+ background: rgba(255,255,255,0.05);
+ border-radius: 8px;
+ overflow: hidden;
+ }
+ 
+ .mini-card-img {
+ height: 36px;
+ background: linear-gradient(135deg, rgba(217, 70, 239, 0.15), rgba(66, 133, 244, 0.1));
+ }
+ 
+ .mini-card-text {
+ padding: 4px 6px;
+ }
+ 
+ .mini-card-line {
+ height: 4px;
+ border-radius: 2px;
+ background: rgba(255,255,255,0.1);
+ margin-bottom: 3px;
+ }
+ 
+ .mini-card-line:last-child {
+ width: 60%;
+ }
+ 
+ .auto-progress {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-top: 10px;
+ font-size: 0.75rem;
+ }
+ 
+ .auto-progress-bar {
+ flex: 1;
+ height: 3px;
+ background: rgba(255,255,255,0.05);
+ border-radius: 2px;
+ overflow: hidden;
+ }
+ 
+ .auto-progress-fill {
+ height: 100%;
+ background: #27c93f;
+ border-radius: 2px;
+ width: 0%;
+ transition: width 0.3s;
+ }
+ 
+ .auto-progress-text {
+ color: rgba(255,255,255,0.5);
+ font-family: 'Courier New', monospace;
+ font-size: 0.7rem;
+ }
+
+ /* 结果 */
+ .result-container {
+ width: 100%;
+ max-width: 420px;
+ }
+ 
+ .result-header {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin-bottom: 12px;
+ }
+ 
+ .result-icon {
+ font-size: 1rem;
+ }
+ 
+ .result-title {
+ font-size: 0.85rem;
+ font-weight: 600;
+ }
+ 
+ .result-subtitle {
+ font-size: 0.7rem;
+ color: rgba(255,255,255,0.5);
+ }
+ 
+ .result-table {
+ width: 100%;
+ background: rgba(255,255,255,0.05);
+ border: 1px solid rgba(255,255,255,0.1);
+ border-radius: 10px;
+ overflow: hidden;
+ font-size: 0.7rem;
+ }
+ 
+ .result-table-head {
+ display: grid;
+ grid-template-columns: 2fr 1fr 0.8fr 0.8fr;
+ gap: 1px;
+ padding: 8px 12px;
+ background: rgba(0, 0, 0, 0.2);
+ border-bottom: 1px solid rgba(255,255,255,0.1);
+ color: rgba(255,255,255,0.5);
+ font-weight: 600;
+ }
+ 
+ .result-table-row {
+ display: grid;
+ grid-template-columns: 2fr 1fr 0.8fr 0.8fr;
+ gap: 1px;
+ padding: 7px 12px;
+ border-bottom: 1px solid rgba(255,255,255,0.06);
+ color: rgba(255,255,255,0.7);
+ opacity: 0;
+ transform: translateY(8px);
+ transition: opacity 0.3s ease, transform 0.3s ease;
+ }
+ 
+ .result-table-row.show {
+ opacity: 1;
+ transform: translateY(0);
+ }
+ 
+ .result-table-row:last-child {
+ border-bottom: none;
+ }
+ 
+ .result-actions {
+ display: flex;
+ gap: 8px;
+ margin-top: 10px;
+ }
+ 
+ .result-btn {
+ padding: 6px 14px;
+ border-radius: 8px;
+ border: 1px solid rgba(255,255,255,0.1);
+ background: transparent;
+ color: rgba(255,255,255,0.7);
+ font-size: 0.75rem;
+ cursor: pointer;
+ font-family: 'Inter', sans-serif;
+ transition: all 0.2s;
+ }
+ 
+ .result-btn:hover {
+ border-color: rgba(255,255,255,0.3);
+ color: #fff;
+ }
+
+ /* 步骤指示器 */
+ .step-indicators {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ margin-top: 16px;
+ }
+ 
+ .step-dot {
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ border: none;
+ background: rgba(255,255,255,0.3);
+ cursor: pointer;
+ transition: background 0.3s, transform 0.3s;
+ padding: 0;
+ }
+ 
+ .step-dot:hover {
+ background: rgba(255,255,255,0.5);
+ }
+ 
+ .step-dot.active {
+ background: #D96570;
+ transform: scale(1.3);
+ }
+ 
+ /* 步骤标签 */
+ .step-labels {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 4px;
+ margin-top: 8px;
+ }
+ 
+ .step-label {
+ font-size: 0.65rem;
+ color: rgba(255,255,255,0.5);
+ transition: color 0.3s;
+ }
+ 
+ .step-label.active {
+ color: rgba(255,255,255,0.7);
+ }
+
+ /* ====== 新增动画样式结束 ====== */
+
+ /* ====== Demo Grid 左右布局 ====== */
+ .demo-grid {
+ display: flex;
+ flex-direction: row;
+ gap: 32px;
+ width: 100%;
+ max-width: 1400px;
+ justify-content: center;
+ align-items: stretch;
+ margin: 0 auto;
+ }
+
+ .demo-grid .mac-window {
+ flex: 1;
+ max-width: 48%;
+ min-width: 0;
+ height: 400px;
+ }
+
+ /* 响应式设计 */
+ @media (max-width: 1200px) {
+ .demo-grid {
+ flex-direction: column;
+ gap: 24px;
+ }
+
+ .demo-grid .mac-window {
+ max-width: 100%;
+ height: 380px;
+ }
+ }
+
+ /* 第三部分 */
+ .features-container { position: relative; width: 100%; max-width: 1100px; height: 700px; display: flex; justify-content: center; align-items: center; margin: 0 auto; padding-top: 80px; }
+ .features-center { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); text-align: center; }
+ .features-center h2 { font-size: 2.5rem; font-weight: 700; color: #fff; margin: 0; }
+ .features-center p { font-size: 1rem; color: #888; margin-top: 8px; }
+
+ /* 六边形外圈卡片wrapper - 静态分布，无旋转 */
+ .hexagon-ring { position: absolute; top: 62%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 600px; }
+ .feature-card-wrapper { position: absolute; }
+ .feature-card { position: relative; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 1.3rem 1.1rem; text-align: left; width: 210px; opacity: 0; transform: scale(0); transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; }
+ .feature-card:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255,255,255,0.2); transform: scale(1.05); z-index: 100; }
+ .feature-card.animate { opacity: 1; transform: scale(1); }
+ .feature-icon { font-size: 1.4rem; margin-bottom: 0.7rem; display: block; }
+ .feature-card h3 { font-size: 0.9rem; margin-bottom: 0.5rem; color: #fff; }
+ .feature-card p { font-size: 0.68rem; color: #777; line-height: 1.3; }
+
+ /* 中间专属卡片 */
+ .feature-card.center-card { position: absolute; top: 62%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 260px; padding: 1.7rem; background: rgba(66, 133, 244, 0.08); border: 1px solid rgba(66, 133, 244, 0.2); border-radius: 12px; z-index: 50; opacity: 0; transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); animation: none !important; }
+ .feature-card.center-card.animate { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+ .feature-card.center-card:hover { background: rgba(66, 133, 244, 0.15); border-color: rgba(66, 133, 244, 0.4); }
+ .feature-card.center-card h3 { font-size: 1.15rem; }
+ .feature-card.center-card p { font-size: 0.78rem; color: #aaa; }
+
+ /* 旋转动画 */
+ @keyframes rotateRing {
+ 0% { transform: translate(-50%, -50%) rotate(0deg); }
+ 100% { transform: translate(-50%, -50%) rotate(360deg); }
+ }
+
+ /* 保持卡片水平 - 反向旋转 */
+ @keyframes keepUpright {
+ 0% { transform: rotate(0deg); }
+ 100% { transform: rotate(-360deg); }
+ }
+
+ /* 第四部分 3D 卡片 - 样式保持 */
+ .custom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; max-width: 1200px; margin-top: 2rem; }
+ .card { background-color: transparent; width: 100%; height: 240px; perspective: 1000px; cursor: pointer; }
+ .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s var(--bezier); transform-style: preserve-3d; }
+ .card:hover .card-inner { transform: rotateY(180deg); }
+ .card-front, .card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 25px; border: 1px solid rgba(255, 255, 255, 0.1); }
+ .card-front { background: rgba(255, 255, 255, 0.05); color: white; backdrop-filter: blur(5px); }
+ .card-front p { font-weight: 700; font-size: 1.2rem; letter-spacing: 1.5px; }
+ .card-front::after { content: ''; position: absolute; bottom: 0; width: 40px; height: 2px; background: var(--accent-gradient); }
+ .card-back { background: rgba(255, 255, 255, 0.12); color: #ddd; transform: rotateY(180deg); backdrop-filter: blur(10px); text-align: left; overflow: hidden; }
+ .card-back p { font-size: 0.7rem; line-height: 1.5; color: rgba(255,255,255,0.85); }
+
+ /* 弹窗样式 */
+ .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 10000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+ .modal-overlay.show { display: flex; opacity: 1; }
+ .modal-content { background: #1a1a1a; border-radius: 20px; padding: 40px; max-width: 400px; text-align: center; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: scale(0.9) translateY(20px); transition: transform 0.3s ease; }
+ .modal-overlay.show .modal-content { transform: scale(1) translateY(0); }
+ .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+ .modal-subtitle { font-size: 0.9rem; color: #888; margin-bottom: 25px; }
+ .qrcode-container { background: #fff; padding: 15px; border-radius: 12px; display: inline-block; margin-bottom: 20px; }
+ .qrcode-container img { width: 200px; height: 200px; object-fit: contain; display: block; }
+ .modal-close { padding: 10px 30px; border: none; border-radius: 25px; background: var(--accent-gradient); color: #fff; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+ .modal-close:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(66, 133, 244, 0.3); }
+
+ /* 微信群模块 */
+ .wechat-group { background: rgba(66, 133, 244, 0.05); border: 1px solid rgba(66, 133, 244, 0.2); border-radius: 20px; padding: 50px 60px; max-width: 1000px; margin-top: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 60px; }
+ .wechat-group-content { flex: 1; }
+ .wechat-group-content h2 { font-size: 2.2rem; font-weight: 700; margin-bottom: 1rem; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+ .wechat-group-content p { font-size: 1rem; color: #aaa; line-height: 1.6; }
+ .wechat-qrcode { background: #fff; padding: 20px; border-radius: 15px; display: flex; align-items: center; justify-content: center; }
+ .wechat-qrcode img { width: 180px; height: 180px; object-fit: contain; display: block; }
+ .wechat-qrcode-label { color: #333; font-size: 0.85rem; margin-top: 10px; text-align: center; font-weight: 500; }
+
+ @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+ </style>
+</head>
+<body>
+ <div class="gradient-bg"> <div class="blob" id="bgBlob"></div> </div>
+
+ <!-- 弹窗 -->
+ <div class="modal-overlay" id="contactModal">
+ <div class="modal-content">
+ <h3 class="modal-title">联系我们</h3>
+ <p class="modal-subtitle">扫描二维码，开启智能自动化之旅</p>
+ <div class="qrcode-container">
+ <img src="https://i.ibb.co/vNRmB5F/qrcode.jpg" alt="微信二维码">
+ </div>
+ <button class="modal-close" onclick="closeModal()">关闭</button>
+ </div>
+ </div>
+
+ <nav>
+ <div class="logo" onclick="scrollToIndex(0)">
+ <img src="https://i.ibb.co/35Jjs4Wc/logo.png" alt="Zenithclaw Logo">
+ <span>ZENITHCLAW</span>
+ <button class="contact-btn" onclick="openModal()">联系我们</button>
+ </div>
+ <div class="menu">
+ <a class="menu-item active" onclick="scrollToIndex(0)">你好Zenithclaw</a>
+ <a class="menu-item" onclick="scrollToIndex(1)">一键搭建</a>
+ <a class="menu-item" onclick="scrollToIndex(2)">能力全开</a>
+ <a class="menu-item" onclick="scrollToIndex(3)">深度定制</a>
+ <a class="menu-item" onclick="scrollToIndex(4)">极速下载</a>
+ </div>
+ </nav>
+
+ <div class="nav-indicators">
+ <div class="nav-dot active" onclick="scrollToIndex(0)"></div>
+ <div class="nav-dot" onclick="scrollToIndex(1)"></div>
+ <div class="nav-dot" onclick="scrollToIndex(2)"></div>
+ <div class="nav-dot" onclick="scrollToIndex(3)"></div>
+ <div class="nav-dot" onclick="scrollToIndex(4)"></div>
+ </div>
+
+ <section id="hero" class="visible">
+ <h1 class="hero-title">Zenithclaw</h1>
+ <p class="sub-text">一键搭建 · 深度定制 · 高效落地</p>
+ <p class="sub-text-small">专注于Openclaw极速搭建与专属Skill定制，让个性化需求精准实现，从构想到部署无缝衔接</p>
+
+ <div class="channels-wrapper">
+ <div class="channels-label">支持的消息渠道</div>
+ <div class="channels-marquee">
+ <div class="channels-track">
+ <div class="channel-chip">飞书 <span class="chip-status">✓</span></div>
+ <div class="channel-chip">WhatsApp <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Telegram <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Discord <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Slack <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Signal <span class="chip-status">✓</span></div>
+ <div class="channel-chip">iMessage <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Mattermost <span class="chip-status">✓</span></div>
+ <div class="channel-chip">钉钉 <span class="chip-status">✓</span></div>
+ <div class="channel-chip">企业微信 <span class="chip-status">✓</span></div>
+ <div class="channel-chip">飞书 <span class="chip-status">✓</span></div>
+ <div class="channel-chip">WhatsApp <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Telegram <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Discord <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Slack <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Signal <span class="chip-status">✓</span></div>
+ <div class="channel-chip">iMessage <span class="chip-status">✓</span></div>
+ <div class="channel-chip">Mattermost <span class="chip-status">✓</span></div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ====== 第二部分：使用OneClaw动画 ====== -->
+ <section id="intro">
+ <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem;">一键配置 · 自动操作</h2>
+ <div class="demo-grid">
+ <!-- 左侧窗口：Setup流程 -->
+ <div class="mac-window" id="setup-window">
+ <div class="mac-titlebar">
+ <div class="mac-dots">
+ <span class="dot-red"></span>
+ <span class="dot-yellow"></span>
+ <span class="dot-green"></span>
+ </div>
+ <span class="mac-title">Zenithclaw Setup</span>
+ </div>
+ <div class="mac-content" id="setup-carousel">
+
+ <!-- Setup Step 1: Welcome -->
+ <div class="step active" data-step="0">
+ <div class="welcome-icon">🦞</div>
+ <div class="step-heading">欢迎使用 Zenithclaw</div>
+ <p class="step-subtext">你的个人 AI 助手，帮你自动完成各种电脑操作。</p>
+ <button class="step-btn step-btn-primary">开始配置 →</button>
+ </div>
+
+ <!-- Setup Step 2: AI 配置 -->
+ <div class="step" data-step="1">
+ <div class="step-heading" style="font-size:1.1rem; margin-bottom:6px;">设置你的 AI 提供商</div>
+ <p class="step-subtext" style="margin-bottom:16px; font-size:0.75rem;">OpenClaw 支持多种 LLM 提供商。选择一个开始使用。</p>
+ <div class="provider-tabs" id="provider-tabs">
+ <button class="provider-tab active" data-provider="anthropic">Anthropic</button>
+ <button class="provider-tab" data-provider="moonshot">Kimi</button>
+ <button class="provider-tab" data-provider="openai">OpenAI</button>
+ <button class="provider-tab" data-provider="google">Google</button>
+ <button class="provider-tab" data-provider="custom">Custom</button>
+ </div>
+ <div class="config-form">
+ <div class="form-group">
+ <label class="form-label">API Key</label>
+ <div class="form-input" id="api-key-display">sk-ant-api03-••••••••••••</div>
+ </div>
+ <div class="form-group">
+ <label class="form-label">模型</label>
+ <div class="form-select">
+ <span id="model-display">claude-sonnet-4-5</span>
+ <span class="chevron">▾</span>
+ </div>
+ </div>
+ <button class="step-btn step-btn-primary" style="width:100%; margin-top:8px;">下一步 →</button>
+ </div>
+ </div>
+
+ <!-- Setup Step 3: 就绪 -->
+ <div class="step" data-step="2">
+ <div class="ready-check" id="ready-check">
+ <svg viewBox="0 0 24 24">
+ <polyline points="20 6 9 17 4 12" />
+ </svg>
+ </div>
+ <div class="step-heading">一切就绪！</div>
+ <p class="step-subtext">配置完成，你可以开始使用 Zenithclaw 了。</p>
+ <div class="feature-pills">
+ <span class="feature-pill">💬 对话操控</span>
+ <span class="feature-pill">🌐 浏览器自动化</span>
+ <span class="feature-pill">📊 文件生成</span>
+ <span class="feature-pill">🔌 扩展技能</span>
+ </div>
+ <button class="step-btn step-btn-success">开始使用 🚀</button>
+ </div>
+
+ </div>
+ <div class="step-indicators" id="setup-dots">
+ <button class="step-dot active" data-step="0"></button>
+ <button class="step-dot" data-step="1"></button>
+ <button class="step-dot" data-step="2"></button>
+ </div>
+ <div class="step-labels" id="setup-labels">
+ <span class="step-label active">欢迎</span>
+ <span style="color:rgba(255,255,255,0.3); font-size:0.65rem;">·</span>
+ <span class="step-label">配置</span>
+ <span style="color:rgba(255,255,255,0.3); font-size:0.65rem;">·</span>
+ <span class="step-label">完成</span>
+ </div>
+ </div>
+
+ <!-- 右侧窗口：Usage流程 -->
+ <div class="mac-window" id="usage-window">
+ <div class="mac-titlebar">
+ <div class="mac-dots">
+ <span class="dot-red"></span>
+ <span class="dot-yellow"></span>
+ <span class="dot-green"></span>
+ </div>
+ <span class="mac-title">Zenithclaw</span>
+ </div>
+ <div class="mac-content" id="usage-carousel">
+
+ <!-- Usage Step 1: Chat -->
+ <div class="step active" data-step="0">
+ <div class="chat-container">
+ <div class="chat-bubble chat-user">帮我抓取小红书上「AI Agent」相关的前 10 条笔记，整理成 Excel 表格</div>
+ <div class="chat-bubble chat-ai">
+ <span class="typing-line" id="typing-text">好的，我来帮你完成。首先打开浏览器访问小红书...</span>
+ </div>
+ <div class="chat-input-bar">
+ <span class="chat-input-placeholder">输入消息...</span>
+ <button class="chat-send-btn">
+ <svg viewBox="0 0 24 24">
+ <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+ </svg>
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- Usage Step 2: 浏览器自动化 -->
+ <div class="step" data-step="1">
+ <div class="auto-container">
+ <div class="auto-status">
+ <span class="auto-spinner"></span>
+ 自动化执行中
+ </div>
+ <div class="mini-browser">
+ <div class="mini-browser-bar">
+ <span class="mini-browser-dot"></span>
+ <span class="mini-browser-dot"></span>
+ <span class="mini-browser-dot"></span>
+ <div class="mini-browser-url">xiaohongshu.com/search?q=AI+Agent</div>
+ </div>
+ <div class="mini-browser-content">
+ <div class="mini-cards">
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ <div class="mini-card">
+ <div class="mini-card-img"></div>
+ <div class="mini-card-text">
+ <div class="mini-card-line"></div>
+ <div class="mini-card-line"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="auto-progress">
+ <div class="auto-progress-bar">
+ <div class="auto-progress-fill" id="auto-progress-fill"></div>
+ </div>
+ <span class="auto-progress-text" id="auto-progress-text">0/10</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- Usage Step 3: 结果 -->
+ <div class="step" data-step="2">
+ <div class="result-container">
+ <div class="result-header">
+ <span class="result-icon">✅</span>
+ <div>
+ <div class="result-title">小红书_AI_Agent.xlsx</div>
+ <div class="result-subtitle">10 条记录 · 4 个字段</div>
+ </div>
+ </div>
+ <div class="result-table">
+ <div class="result-table-head">
+ <span>标题</span>
+ <span>作者</span>
+ <span>点赞</span>
+ <span>收藏</span>
+ </div>
+ <div class="result-table-row" data-row="0"><span>AI Agent 实战指南</span><span>小明</span><span>2.3k</span><span>891</span></div>
+ <div class="result-table-row" data-row="1"><span>如何构建你的 AI 助手</span><span>小红</span><span>1.8k</span><span>702</span></div>
+ <div class="result-table-row" data-row="2"><span>Agent 工具链盘点</span><span>科技宅</span><span>1.5k</span><span>634</span></div>
+ <div class="result-table-row" data-row="3"><span>MCP 协议深度解读</span><span>开发者</span><span>1.2k</span><span>518</span></div>
+ <div class="result-table-row" data-row="4"><span>Coding Agent 横评</span><span>评测君</span><span>987</span><span>412</span></div>
+ </div>
+ <div class="result-actions">
+ <button class="result-btn">📄 打开文件</button>
+ <button class="result-btn">📁 打开目录</button>
+ </div>
+ </div>
+ </div>
+
+ </div>
+ <div class="step-indicators" id="usage-dots">
+ <button class="step-dot active" data-step="0"></button>
+ <button class="step-dot" data-step="1"></button>
+ <button class="step-dot" data-step="2"></button>
+ </div>
+ <div class="step-labels" id="usage-labels">
+ <span class="step-label active">下达指令</span>
+ <span style="color:rgba(255,255,255,0.3); font-size:0.65rem;">·</span>
+ <span class="step-label">自动执行</span>
+ <span style="color:rgba(255,255,255,0.3); font-size:0.65rem;">·</span>
+ <span class="step-label">获取结果</span>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ====== 第二部分结束 ====== -->
+
+ <section id="features">
+ <div class="features-container">
+ <div class="features-center">
+ <h2>能力全开</h2>
+ <p>OpenClaw 的全部能力，加上零门槛的桌面体验</p>
+ </div>
+ <div class="hexagon-ring">
+ <div class="feature-card-wrapper" style="top: -45px; left: 50%; transform: translateX(-50%);">
+ <div class="feature-card"><span class="feature-icon">📦</span><h3>一键安装</h3><p>DMG 或 EXE 双击即用，告别命令行、Node.js、Git 等繁琐依赖安装。</p></div>
+ </div>
+ <div class="feature-card-wrapper" style="top: 75px; right: -75px;">
+ <div class="feature-card"><span class="feature-icon">🧠</span><h3>5 大 AI 模型</h3><p>内置 Anthropic、Moonshot、OpenAI、Google 及自定义 OpenAI 兼容 API。</p></div>
+ </div>
+ <div class="feature-card-wrapper" style="bottom: 75px; right: -75px;">
+ <div class="feature-card"><span class="feature-icon">⚡</span><h3>内嵌运行时</h3><p>自带 Node.js 22 运行环境，无需额外安装任何开发工具。</p></div>
+ </div>
+ <div class="feature-card-wrapper" style="bottom: -45px; left: 50%; transform: translateX(-50%);">
+ <div class="feature-card"><span class="feature-icon">🌐</span><h3>浏览器自动化</h3><p>AI 自动操控浏览器，抓取数据、填写表单、完成复杂的网页操作。</p></div>
+ </div>
+ <div class="feature-card-wrapper" style="bottom: 75px; left: -75px;">
+ <div class="feature-card"><span class="feature-icon">🖥️</span><h3>跨平台支持</h3><p>macOS 和 Windows 双平台，支持 arm64 与 x64 架构。</p></div>
+ </div>
+ <div class="feature-card-wrapper" style="top: 75px; left: -75px;">
+ <div class="feature-card"><span class="feature-icon">🇨🇳</span><h3>网络优化</h3><p>预置加速镜像源，无需特殊网络环境即可顺畅完成组件安装和使用。</p></div>
+ </div>
+ </div>
+ <div class="feature-card center-card"><span class="feature-icon">⚙️</span><h3>专属Skill定制</h3><p>直击痛点，专属定制满足客户个性化需求。</p></div>
+ </div>
+ </section>
+
+ <section id="custom">
+ <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem;">行业深度定制服务</h2>
+ <div class="custom-grid">
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>电商领域</p></div>
+ <div class="card-back"><p>深度赋能跨境电商卖家，自主分析市场数据、拆解爆款视频逻辑，辅助选品策略与内容生产，整合多方数据源，高效完成市场调研、竞品价格对比及利润ROI测算。</p></div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>传统制造业</p></div>
+ <div class="card-back"><p>推动"智能制造+AI"落地，通过本地化、安全隔离的部署方案，将自然语言指令转化为电脑实际操作，可执行会议纪要整理、数据归档等流程自动化工作，以极低门槛为企业提供"数字员工"，助力工厂实现高效运营与管理智能化升级。</p></div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>医疗领域</p></div>
+ <div class="card-back"><p>通过本地私有化部署和"只读"数据接口，它能安全地连接电子病历等核心系统，辅助医生完成病历预填、体检报告自动生成、医学知识检索等重复性工作，有效将医护人员从繁琐文书劳动中解放出来，推动医疗大模型从"能对话"向"能执行"的临床实用化转变。</p></div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>金融证券</p></div>
+ <div class="card-back"><p>重塑投研工作流，成为分析师的"效率杠杆",自主完成每日公告抓取与结构化汇总、构建选股策略并进行回测，根据指令撰写数据分析报告,将投研人员从海量信息处理的"体力活"中解放出来，使其更专注于策略创新与价值判断。</p></div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>有色与工业</p></div>
+ <div class="card-back"><p>展现出强大的物理交互与边缘计算能力，搭载该系统的无人机或机器人可在复杂环境中识别矿藏，冶炼环节，可实时监控并优化数以千计的传感器参数，提升冶炼精度与安全性，推动传统工业从"经验驱动"向"数据与智能驱动"的范式变革。</p></div>
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-inner">
+ <div class="card-front"><p>短视频领域</p></div>
+ <div class="card-back"><p>全流程自动化生产，爆款内容的工程与复刻，创意资源的智能集成与调度，打造无人值守的"内容工厂，实现内容的规模化、常态化产出。</p></div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <section id="download">
+ <h2 style="font-size: 2.8rem; margin-bottom: 2rem;">开启智能自动化之旅</h2>
+ <div style="display: flex; gap: 20px;">
+ <button style="padding: 16px 40px; border-radius: 30px; border: none; background: #fff; color: #000; font-weight: 700; cursor: pointer;">Download for macOS</button>
+ <button style="padding: 16px 40px; border-radius: 30px; border: 1px solid #fff; background: transparent; color: #fff; font-weight: 700; cursor: pointer;">Download for Windows</button>
+ </div>
+
+ <!-- 微信群模块 -->
+ <div class="wechat-group">
+ <div class="wechat-group-content">
+ <h2>加入微信群 聊聊使用体验</h2>
+ <p>欢迎进群反馈各种问题与使用感受，我们会即使做出修改和优化</p>
+ </div>
+ <div class="wechat-qrcode">
+ <img src="https://i.ibb.co/vNRmB5F/qrcode.jpg" alt="微信群二维码">
+ </div>
+ </div>
+ </section>
+
+ <script>
+ // ====== 轮播状态机 ======
+ class StepCarousel {
+ constructor(carouselId, dotsId, labelsId, options = {}) {
+ this.carousel = document.getElementById(carouselId);
+ this.dotsContainer = document.getElementById(dotsId);
+ this.labelsContainer = document.getElementById(labelsId);
+ this.steps = this.carousel.querySelectorAll('.step');
+ this.dots = this.dotsContainer.querySelectorAll('.step-dot');
+ this.labels = this.labelsContainer
+ ? Array.from(this.labelsContainer.querySelectorAll('.step-label'))
+ : [];
+ this.current = 0;
+ this.total = this.steps.length;
+ this.interval = options.interval || 3000;
+ this.timer = null;
+ this.onEnter = options.onEnter || null;
+ this.onLeave = options.onLeave || null;
+
+ this.dots.forEach((dot, i) => {
+ dot.addEventListener('click', () => this.goTo(i));
+ });
+
+ this.observer = new IntersectionObserver(
+ (entries) => {
+ if (entries[0].isIntersecting) {
+ this.startAutoPlay();
+ } else {
+ this.stopAutoPlay();
+ }
+ },
+ { threshold: 0.3 }
+ );
+ this.observer.observe(this.carousel);
+ }
+
+ goTo(index) {
+ if (this.onLeave) this.onLeave(this.current);
+ this.steps[this.current].classList.remove('active');
+ this.dots[this.current].classList.remove('active');
+ if (this.labels[this.current]) this.labels[this.current].classList.remove('active');
+
+ this.current = index;
+ this.steps[this.current].classList.add('active');
+ this.dots[this.current].classList.add('active');
+ if (this.labels[this.current]) this.labels[this.current].classList.add('active');
+
+ if (this.onEnter) this.onEnter(this.current);
+ this.resetAutoPlay();
+ }
+
+ next() {
+ this.goTo((this.current + 1) % this.total);
+ }
+
+ startAutoPlay() {
+ this.stopAutoPlay();
+ this.timer = setInterval(() => this.next(), this.interval);
+ }
+
+ stopAutoPlay() {
+ if (this.timer) {
+ clearInterval(this.timer);
+ this.timer = null;
+ }
+ }
+
+ resetAutoPlay() {
+ this.stopAutoPlay();
+ this.startAutoPlay();
+ }
+ }
+
+ // ====== Setup 轮播：Provider 切换微动画 ======
+ let providerTimer = null;
+ const providers = [
+ { name: 'anthropic', key: 'sk-ant-api03-••••••••••••', model: 'claude-sonnet-4-5' },
+ { name: 'moonshot', key: 'sk-••••••••••••••••••••', model: 'Kimi K2.5' },
+ { name: 'openai', key: 'sk-proj-••••••••••••••••', model: 'gpt-5' },
+ { name: 'google', key: 'AIzaSy-••••••••••••••••', model: 'gemini-3-flash' },
+ { name: 'custom', key: 'sk-custom-••••••••••••', model: 'your-model-name' },
+ ];
+
+ function startProviderCycle() {
+ stopProviderCycle();
+ let idx = 0;
+ providerTimer = setInterval(() => {
+ idx = (idx + 1) % providers.length;
+ const tabs = document.querySelectorAll('#provider-tabs .provider-tab');
+ tabs.forEach((t) => t.classList.remove('active'));
+ tabs[idx].classList.add('active');
+ document.getElementById('api-key-display').textContent = providers[idx].key;
+ document.getElementById('model-display').textContent = providers[idx].model;
+ }, 1200);
+ }
+
+ function stopProviderCycle() {
+ if (providerTimer) {
+ clearInterval(providerTimer);
+ providerTimer = null;
+ }
+ }
+
+ // ====== Usage 轮播：步骤内微动画 ======
+ let progressTimer = null;
+ let rowTimer = null;
+
+ function startTyping() {
+ const el = document.getElementById('typing-text');
+ el.classList.remove('animate');
+ void el.offsetWidth;
+ el.classList.add('animate');
+ }
+
+ function stopTyping() {
+ const el = document.getElementById('typing-text');
+ el.classList.remove('animate');
+ }
+
+ function startProgress() {
+ stopProgress();
+ let count = 0;
+ const fill = document.getElementById('auto-progress-fill');
+ const text = document.getElementById('auto-progress-text');
+ fill.style.width = '0%';
+ text.textContent = '0/10';
+ progressTimer = setInterval(() => {
+ count++;
+ if (count > 10) count = 10;
+ fill.style.width = count * 10 + '%';
+ text.textContent = count + '/10';
+ if (count >= 10) clearInterval(progressTimer);
+ }, 350);
+ }
+
+ function stopProgress() {
+ if (progressTimer) {
+ clearInterval(progressTimer);
+ progressTimer = null;
+ }
+ }
+
+ function startTableRows() {
+ stopTableRows();
+ const rows = document.querySelectorAll('#usage-carousel .result-table-row');
+ rows.forEach((r) => r.classList.remove('show'));
+ let idx = 0;
+ rowTimer = setInterval(() => {
+ if (idx < rows.length) {
+ rows[idx].classList.add('show');
+ idx++;
+ } else {
+ clearInterval(rowTimer);
+ }
+ }, 200);
+ }
+
+ function stopTableRows() {
+ if (rowTimer) {
+ clearInterval(rowTimer);
+ rowTimer = null;
+ }
+ const rows = document.querySelectorAll('#usage-carousel .result-table-row');
+ rows.forEach((r) => r.classList.remove('show'));
+ }
+
+ function triggerReadyCheck() {
+ const el = document.getElementById('ready-check');
+ el.classList.remove('animate');
+ void el.offsetWidth;
+ el.classList.add('animate');
+ }
+
+ // ====== 原有的JavaScript功能 ======
+ const sections = document.querySelectorAll('section');
+ const navDots = document.querySelectorAll('.nav-dot');
+ const menuItems = document.querySelectorAll('.menu-item');
+ const blob = document.getElementById('bgBlob');
+
+ const observer = new IntersectionObserver((entries) => {
+ entries.forEach(entry => {
+ const index = Array.from(sections).indexOf(entry.target);
+ if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+ entry.target.classList.add('visible');
+ navDots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+ menuItems.forEach((item, i) => item.classList.toggle('active', i === index));
+ moveBlob(index);
+ }
+ });
+ }, { threshold: [0, 0.5], rootMargin: '0px' });
+ sections.forEach(s => observer.observe(s));
+
+ let ticking = false;
+ window.addEventListener('scroll', () => {
+ if (!ticking) {
+ window.requestAnimationFrame(() => {
+ let currentSection = 0;
+ let maxVisibility = 0;
+
+ sections.forEach((section, index) => {
+ const rect = section.getBoundingClientRect();
+ const visibleTop = Math.max(rect.top, 0);
+ const visibleBottom = Math.min(rect.bottom, window.innerHeight);
+ const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+ const visibilityRatio = visibleHeight / rect.height;
+
+ if (visibilityRatio > maxVisibility) {
+ maxVisibility = visibilityRatio;
+ currentSection = index;
+ }
+
+ if (visibilityRatio >= 0.5) {
+ section.classList.add('visible');
+
+ if (section.id === 'features') {
+ const centerCard = section.querySelector('.center-card');
+ const ringCards = section.querySelectorAll('.hexagon-ring .feature-card');
+
+ if (centerCard) {
+ setTimeout(() => {
+ centerCard.classList.add('animate');
+ }, 100);
+ }
+
+ ringCards.forEach((card, i) => {
+ setTimeout(() => {
+ card.classList.add('animate');
+ }, 400 + i * 150);
+ });
+ }
+ } else {
+ section.classList.remove('visible');
+
+ if (section.id === 'features') {
+ const centerCard = section.querySelector('.center-card');
+ const ringCards = section.querySelectorAll('.hexagon-ring .feature-card');
+
+ if (centerCard) centerCard.classList.remove('animate');
+ ringCards.forEach(card => {
+ card.classList.remove('animate');
+ });
+ }
+ }
+ });
+
+ navDots.forEach((dot, i) => dot.classList.toggle('active', i === currentSection));
+ menuItems.forEach((item, i) => item.classList.toggle('active', i === currentSection));
+ moveBlob(currentSection);
+
+ ticking = false;
+ });
+ ticking = true;
+ }
+ }, { passive: true });
+
+ function scrollToIndex(index) { 
+ sections[index].scrollIntoView({ behavior: 'smooth' }); 
+ }
+ function moveBlob(index) {
+ const coords = [{x:-100, y:0}, {x:-250, y:300}, {x:-50, y:-200}, {x:-300, y:150}, {x:-150, y:400}];
+ const c = coords[index] || {x:-200,y:0};
+ blob.style.transform = `translate(${c.x}px, ${c.y}px)`;
+ }
+
+ // 弹窗控制
+ const modal = document.getElementById('contactModal');
+
+ function openModal() {
+ modal.style.display = 'flex';
+ setTimeout(() => modal.classList.add('show'), 10);
+ document.body.style.overflow = 'hidden';
+ }
+
+ function closeModal() {
+ modal.classList.remove('show');
+ setTimeout(() => {
+ modal.style.display = 'none';
+ document.body.style.overflow = 'auto';
+ }, 300);
+ }
+
+ modal.addEventListener('click', (e) => {
+ if (e.target === modal) {
+ closeModal();
+ }
+ });
+
+ document.addEventListener('keydown', (e) => {
+ if (e.key === 'Escape') {
+ closeModal();
+ }
+ });
+
+ // ====== 初始化轮播 ======
+ document.addEventListener('DOMContentLoaded', () => {
+ new StepCarousel('setup-carousel', 'setup-dots', 'setup-labels', {
+ interval: 2500,
+ onEnter: (step) => {
+ if (step === 1) startProviderCycle();
+ if (step === 2) triggerReadyCheck();
+ },
+ onLeave: (step) => {
+ if (step === 1) stopProviderCycle();
+ },
+ });
+
+ new StepCarousel('usage-carousel', 'usage-dots', 'usage-labels', {
+ interval: 4000,
+ onEnter: (step) => {
+ if (step === 0) startTyping();
+ if (step === 1) startProgress();
+ if (step === 2) startTableRows();
+ },
+ onLeave: (step) => {
+ if (step === 0) stopTyping();
+ if (step === 1) stopProgress();
+ if (step === 2) stopTableRows();
+ },
+ });
+ });
+ </script>
+</body>
+</html>
